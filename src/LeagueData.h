@@ -1,4 +1,9 @@
+#ifdef UNIT_TEST
+#include <string>
+typedef std::string String;
+#else
 #include <WString.h>
+#endif
 
 class LeagueData {
 public:

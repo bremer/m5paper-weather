@@ -21,7 +21,8 @@
   */
 #pragma once
 #include <time.h>
-#include <TimeLib.h> 
+#include <TimeLib.h>
+#include "UtilsPure.h"
 
 /* Convert the RTC date time to DD.MM.YYYY HH:MM:SS */
 String getRTCDateTimeString() 
@@ -133,12 +134,6 @@ String getHourString(time_t rawtime)
    return (String) buff;
 }
 
-/* Convert from m/s to km/h */
-float toKmh(float ms)
-{
-   return ms * 3.6;
-}
-
 /* Convert the minute of the time_t */
 String getHourMinString(time_t rawtime)
 {
@@ -149,73 +144,5 @@ String getHourMinString(time_t rawtime)
    return (String) buff;
 }
 
-/* Convert the rssi value to a string value between 0 and 100 % */
-String WifiGetRssiAsQuality(int rssi)
-{
-   int quality = 0;
-
-   if (rssi <= -100) {
-      quality = 0;
-   } else if (rssi >= -50) {
-      quality = 100;
-   } else {
-      quality = 2 * (rssi + 100);
-   }
-   return String(quality);
-}
-
-/* Convert the rssi value to a int value between 0 and 100 % */
-int WifiGetRssiAsQualityInt(int rssi)
-{
-   int quality = 0;
-
-   if (rssi <= -100) {
-      quality = 0;
-   } else if (rssi >= -50) {
-      quality = 100;
-   } else {
-      quality = 2 * (rssi + 100);
-   }
-   return quality;
-}
-
-int JulianDate(int d, int m, int y) 
-{
-   int mm, yy, k1, k2, k3, j;
-   
-   yy = y - (int)((12 - m) / 10);
-   mm = m + 9;
-   if (mm >= 12) mm = mm - 12;
-   k1 = (int)(365.25 * (yy + 4712));
-   k2 = (int)(30.6001 * mm + 0.5);
-   k3 = (int)((int)((yy / 100) + 49) * 0.75) - 38;
-   // 'j' for dates in Julian calendar:
-   j = k1 + k2 + d + 59 + 1;
-   if (j > 2299160) j = j - k3; // 'j' is the Julian date at 12h UT (Universal Time) For Gregorian calendar:
-   return j;
-} 
-
-/* Converts yyyy-mm-dd to dd.mm.yyyy
-*/
-String GermanDate(String intDateString)
-{
-   if(intDateString.length() >= 10)
-   {
-      const String separator = ".";
-      return intDateString.substring(8,10) + separator + intDateString.substring(5,7) + separator + intDateString.substring(0,4);
-   }
-   return intDateString;
-}
-
-/* Converts yyyy-mm-ddTHH:MM:SS to dd.mm.yyyy HH:MM
-*/
-String GermanDateFromTimestamp(String intDateString)
-{
-   if(intDateString.length() >= 16)
-   {
-      const String separator = ".";
-      return intDateString.substring(8,10) + separator + intDateString.substring(5,7) + separator + intDateString.substring(0,4)
-         + " " + intDateString.substring(11,16);
-   }
-   return intDateString;
-}
+// toKmh, WifiGetRssiAsQuality, WifiGetRssiAsQualityInt, JulianDate,
+// GermanDate, GermanDateFromTimestamp are defined in UtilsPure.h

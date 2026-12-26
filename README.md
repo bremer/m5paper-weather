@@ -26,6 +26,31 @@ Settings:
 Astronaut from https://www.flaticon.com/free-icon/astronaut_500379
 Wind from https://github.com/erikflowers/weather-icons/
 
+## Tests
+
+### Run with PlatformIO (recommended in VS Code)
+
+```bash
+pio test -e native
+```
+
+Each subdirectory of `test/` is a separate test program (own `main()`).
+
+### Run with script (no PlatformIO required)
+
+```bash
+./run_tests.sh
+```
+
+This compiles and runs all tests with `g++` directly.
+
+### Run a single test manually
+
+```bash
+g++ -std=c++17 -D UNIT_TEST -I src -I test/test_utils_pure \
+    test/test_utils_pure/test_utils_pure.cpp -o /tmp/test_utils && /tmp/test_utils
+```
+
 ## Screen Shot
 
 ![ScreenShot](screenshot.jpeg)
