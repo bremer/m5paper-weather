@@ -23,6 +23,7 @@
 
 #include "WeatherCurrent.h"
 #include "LeagueData.h"
+#include "CarData.h"
 #include <nvs.h>
 
 
@@ -44,7 +45,9 @@ public:
 
    LeagueData leagueM;        // OpenLiga
    LeagueData leagueF;        // OpenLiga
-   
+
+   CarData car;                 // VW ID.3 from Home Assistant
+
    bool solar_success;          // Solar API success flag
    String solar_current_unit;          // Solar
    int solar_current_power;
@@ -88,6 +91,10 @@ public:
       
       Serial.println("HA solar: " + String(solar_current_power) + " " + solar_current_unit);
       Serial.println("          " + String(solar_today_production) + " " + solar_today_unit);
+
+      Serial.println("HA car: SoC " + String(car.soc) + car.socUnit + ", " + car.chargingState
+         + ", range " + String(car.range) + car.rangeUnit + ", loc " + car.locationState
+         + ", batteryLow " + String(car.batteryLow));
 
       Serial.println("Duration: "        + mapsWorkDurationInTraffic + String("/") + mapsHomeDurationInTraffic);
       

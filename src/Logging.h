@@ -40,3 +40,6 @@
 
 // Bytes received Logging
 #define LOG_HTTP_BYTES(bytes) Serial.printf("[HTTP] Received %d bytes\n", bytes)
+
+// HA states entities found Logging
+#define LOG_HA_FOUND(label, count) Serial.printf("[HA] %s: %d entities found\n", label, count)

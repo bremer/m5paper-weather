@@ -16,16 +16,16 @@
 */
 /**
   * @file HaSolar.h
-  * 
+  *
   * Class for reading solor power from Homeassistant.
+  * One GET /api/states, the solar entities are picked out of the states array.
   */
 #pragma once
-#include <HTTPClient.h>
-#include <WiFiClient.h>
 #include <ArduinoJson.h>
-#include "Utils.h"
 #include "Config.h"
 #include "Logging.h"
+#include "HaStates.h"
+#include "Data.h"
 
 class HaSolar
 {
@@ -36,83 +36,14 @@ public:
     String current_power;
 
 protected:
-
-   bool GetSolarCurrentJsonDoc(DynamicJsonDocument &doc)
+   /* Keep only the keys we need from every state object to bound memory. */
+   static void BuildFilter(JsonDocument &filter)
    {
-      WiFiClient client;
-      HTTPClient http;
-      String     uri;
-      
-      uri += "/api/states/sensor.solar_leistung_statistik";
-
-      String url = String(HOMEASSISTANT_SRV) + ":" + String(HOMEASSISTANT_PORT) + uri;
-      LOG_HTTP_REQUEST(url);
-
-      client.stop();
-      
-      http.begin(client, HOMEASSISTANT_SRV, HOMEASSISTANT_PORT, uri);
-      http.addHeader("Authorization", "Bearer " + String(HOMEASSISTANT_API));
-      http.addHeader("Content-Type", "application/json");
-      int httpCode = http.GET();
-      LOG_HTTP_RESPONSE_CODE(httpCode);
-      
-      LOG_HTTP_BYTES(http.getSize());
-
-      if (httpCode != HTTP_CODE_OK) {
-         LOG_HTTP_ERROR(uri, httpCode, http);
-         client.stop();
-         http.end();
-         return false;
-      } else {
-         DeserializationError error = deserializeJson(doc, http.getStream());
-         
-         if (error) {
-            LOG_JSON_ERROR(error, http.getString());
-            return false;
-         } else {
-            return true;
-         }
-      }
+      JsonObject f = HaStatesArrayFilter(filter);
+      f["entity_id"] = true;
+      f["state"] = true;
+      f["attributes"]["unit_of_measurement"] = true;
    }
-   
-   bool GetSolarTodayJsonDoc(DynamicJsonDocument &doc)
-   {
-      WiFiClient client;
-      HTTPClient http;
-      String     uri;
-      
-      uri += "/api/states/sensor.solar_heutige_erzeugung";
-
-      String url = String(HOMEASSISTANT_SRV) + ":" + String(HOMEASSISTANT_PORT) + uri;
-      LOG_HTTP_REQUEST(url);
-
-      client.stop();
-      
-      http.begin(client, HOMEASSISTANT_SRV, HOMEASSISTANT_PORT, uri);
-      http.addHeader("Authorization", "Bearer " + String(HOMEASSISTANT_API));
-      http.addHeader("Content-Type", "application/json");
-      int httpCode = http.GET();
-      LOG_HTTP_RESPONSE_CODE(httpCode);
-      
-      LOG_HTTP_BYTES(http.getSize());
-
-      if (httpCode != HTTP_CODE_OK) {
-         LOG_HTTP_ERROR(uri, httpCode, http);
-         client.stop();
-         http.end();
-         return false;
-      } else {
-         DeserializationError error = deserializeJson(doc, http.getStream());
-         
-         if (error) {
-            LOG_JSON_ERROR(error, http.getString());
-            return false;
-         } else {
-            return true;
-         }
-      }
-   }
-
 
 public:
    HaSolar()
@@ -123,32 +54,46 @@ public:
    /* Clear the internal data. */
    void Clear()
    {
+      success = false;
       unit_of_measurement = "";
-      current_power  = "";   
+      current_power  = "";
     }
 
-   /* Start the request and the filling. */
+   /* One request, then fill the solar data from the matching entities. */
    bool GetSolar(MyData &myData)
    {
-      DynamicJsonDocument doc(2 * 512);
-      bool currentSuccess = false;
-      bool todaySuccess = false;
-   
-      currentSuccess = GetSolarCurrentJsonDoc(doc);
-      if (currentSuccess)
+      DynamicJsonDocument doc(HA_STATES_DOC_SIZE);
+      StaticJsonDocument<256> filter;
+      BuildFilter(filter);
+
+      bool requestOk = HaGetStatesJsonDoc(doc, filter);
+
+      bool currentOk = false;
+      bool todayOk = false;
+
+      if (requestOk)
       {
-         myData.solar_current_power = doc.as<JsonObject>()["state"].as<int>();
-         myData.solar_current_unit = doc.as<JsonObject>()["attributes"]["unit_of_measurement"].as<String>();
+         JsonObject root = HaFindEntity(doc, HA_SOLAR_ENTITY_CURRENT);
+         if (!root.isNull())
+         {
+            myData.solar_current_power = root["state"].as<int>();
+            myData.solar_current_unit = root["attributes"]["unit_of_measurement"].as<String>();
+            currentOk = true;
+         }
+
+         root = HaFindEntity(doc, HA_SOLAR_ENTITY_TODAY);
+         if (!root.isNull())
+         {
+            myData.solar_today_production = root["state"].as<float>();
+            myData.solar_today_unit = root["attributes"]["unit_of_measurement"].as<String>();
+            todayOk = true;
+         }
       }
-      
-      todaySuccess = GetSolarTodayJsonDoc(doc);
-      if (todaySuccess)
-      {
-         myData.solar_today_production = doc.as<JsonObject>()["state"].as<float>();
-         myData.solar_today_unit = doc.as<JsonObject>()["attributes"]["unit_of_measurement"].as<String>();
-      }
-      
-      myData.solar_success = (currentSuccess && todaySuccess);
+
+      LOG_HA_FOUND("solar", (currentOk ? 1 : 0) + (todayOk ? 1 : 0));
+
+      myData.solar_success = (currentOk && todayOk);
+      success = myData.solar_success;
       return myData.solar_success;
    }
 };

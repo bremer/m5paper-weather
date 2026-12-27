@@ -1,0 +1,106 @@
+#include <unity.h>
+#include "CarData.h"
+
+void test_ha_state_is_on(void) {
+    TEST_ASSERT_TRUE(haStateIsOn("on"));
+    TEST_ASSERT_FALSE(haStateIsOn("off"));
+    TEST_ASSERT_FALSE(haStateIsOn(""));
+    TEST_ASSERT_FALSE(haStateIsOn("ON"));
+}
+
+void test_ha_state_is_valid(void) {
+    TEST_ASSERT_TRUE(haStateIsValid("36.0"));
+    TEST_ASSERT_TRUE(haStateIsValid("not_charging"));
+    TEST_ASSERT_TRUE(haStateIsValid("home"));
+    TEST_ASSERT_FALSE(haStateIsValid("unknown"));
+    TEST_ASSERT_FALSE(haStateIsValid("unavailable"));
+    TEST_ASSERT_FALSE(haStateIsValid(""));
+}
+
+void test_ha_state_starts_with(void) {
+    TEST_ASSERT_TRUE(haStateStartsWith("charging_ac", "charging"));
+    TEST_ASSERT_TRUE(haStateStartsWith("charging_dc", "charging"));
+    TEST_ASSERT_TRUE(haStateStartsWith("charging_unknown", "charging"));
+    TEST_ASSERT_FALSE(haStateStartsWith("not_charging", "charging"));
+    TEST_ASSERT_FALSE(haStateStartsWith("plugged_in", "charging"));
+    TEST_ASSERT_FALSE(haStateStartsWith("", "charging"));
+}
+
+void test_ha_state_to_float(void) {
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 36.0f, haStateToFloat("36.0"));
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 92.0f, haStateToFloat("92.0"));
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, -10500.0f, haStateToFloat("-10500.0"));
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, haStateToFloat("unavailable"));
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, haStateToFloat(""));
+}
+
+void test_car_data_default_constructor(void) {
+    CarData car;
+    TEST_ASSERT_FALSE(car.success);
+    TEST_ASSERT_FALSE(car.batteryLow);
+    TEST_ASSERT_EQUAL_STRING("", car.chargingState.c_str());
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, car.soc);
+    TEST_ASSERT_EQUAL_STRING("", car.socUnit.c_str());
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, car.range);
+    TEST_ASSERT_EQUAL_STRING("", car.rangeUnit.c_str());
+    TEST_ASSERT_EQUAL_STRING("", car.locationState.c_str());
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, car.latitude);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, car.longitude);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, car.gpsAccuracy);
+}
+
+void test_car_data_clear_resets_values(void) {
+    CarData car;
+    car.success = true;
+    car.batteryLow = true;
+    car.chargingState = "charging_ac";
+    car.soc = 36.0f;
+    car.locationState = "not_home";
+    car.Clear();
+    TEST_ASSERT_FALSE(car.success);
+    TEST_ASSERT_FALSE(car.batteryLow);
+    TEST_ASSERT_EQUAL_STRING("", car.chargingState.c_str());
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, car.soc);
+    TEST_ASSERT_EQUAL_STRING("", car.locationState.c_str());
+}
+
+void test_car_data_is_charging(void) {
+    CarData car;
+    car.chargingState = "charging_ac";
+    TEST_ASSERT_TRUE(car.isCharging());
+    TEST_ASSERT_FALSE(car.isPluggedIn());
+    car.chargingState = "charging_dc";
+    TEST_ASSERT_TRUE(car.isCharging());
+    car.chargingState = "charging_unknown";
+    TEST_ASSERT_TRUE(car.isCharging());
+    car.chargingState = "not_charging";
+    TEST_ASSERT_FALSE(car.isCharging());
+    car.chargingState = "plugged_in";
+    TEST_ASSERT_FALSE(car.isCharging());
+    TEST_ASSERT_TRUE(car.isPluggedIn());
+}
+
+void test_car_data_is_home(void) {
+    CarData car;
+    car.locationState = "home";
+    TEST_ASSERT_TRUE(car.isHome());
+    car.locationState = "not_home";
+    TEST_ASSERT_FALSE(car.isHome());
+    car.locationState = "Arbeit";
+    TEST_ASSERT_FALSE(car.isHome());
+}
+
+int main(int argc, char **argv) {
+    UNITY_BEGIN();
+
+    RUN_TEST(test_ha_state_is_on);
+    RUN_TEST(test_ha_state_is_valid);
+    RUN_TEST(test_ha_state_starts_with);
+    RUN_TEST(test_ha_state_to_float);
+    RUN_TEST(test_car_data_default_constructor);
+    RUN_TEST(test_car_data_clear_resets_values);
+    RUN_TEST(test_car_data_is_charging);
+    RUN_TEST(test_car_data_is_home);
+
+    return UNITY_END();
+}

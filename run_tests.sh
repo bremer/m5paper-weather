@@ -6,6 +6,12 @@ set -e
 cd "$(dirname "$0")"
 CXX="${CXX:-g++}"
 CXXFLAGS="-std=c++17 -D UNIT_TEST -I src"
+
+# ArduinoJson (header-only, host-compatible) from the PlatformIO libdeps cache,
+# needed by tests that exercise the /api/states parsing helpers
+if [ -d ".pio/libdeps/m5stack-fire/ArduinoJson/src" ]; then
+    CXXFLAGS="$CXXFLAGS -I .pio/libdeps/m5stack-fire/ArduinoJson/src"
+fi
 OUT_DIR="${TMPDIR:-/tmp}/m5paper-tests"
 mkdir -p "$OUT_DIR"
 

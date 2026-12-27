@@ -35,6 +35,7 @@
 #include "Astronaut.h"
 #include "OpenLigaLeague.h"
 #include "HaSolar.h"
+#include "HaCar.h"
 #include "Maps.h"
 
 MyData         myData;            // The collection of the global data
@@ -42,6 +43,7 @@ Astronaut      astronaut;         // REST client for astonauts
 OpenLigaLeague openLigaLeagueM(LEAGUE_M_ID, TEAM_M_ID, String(LEAGUE_M));   // REST client for OpenLiga
 OpenLigaLeague openLigaLeagueF(LEAGUE_F_ID, TEAM_F_ID, String(LEAGUE_F));   // REST client for OpenLiga
 HaSolar        hasolar;          // REST client for homassistant solar
+HaCar          hacar;            // REST client for homassistant VW ID.3
 Maps           maps;             // google maps client
 WeatherDisplay myDisplay(myData); // The global display helper class
 
@@ -126,6 +128,7 @@ void setup()
       openLigaLeagueM.GetOpenLiga(myData.leagueM);
       openLigaLeagueF.GetOpenLiga(myData.leagueF);
       hasolar.GetSolar(myData);
+      hacar.GetCar(myData);
       if(isTimeBefore(21, 0) && isTimeAfter(4, 0)) {
          maps.GetMaps(myData);
       }
