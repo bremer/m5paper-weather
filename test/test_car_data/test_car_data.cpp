@@ -100,6 +100,27 @@ void test_ha_charging_state_short(void) {
     TEST_ASSERT_EQUAL_STRING("Aus", haChargingStateShort("unavailable").c_str());
 }
 
+void test_car_battery_level(void) {
+    TEST_ASSERT_EQUAL(0, carBatteryLevel(0.0f));
+    TEST_ASSERT_EQUAL(0, carBatteryLevel(24.9f));
+    TEST_ASSERT_EQUAL(1, carBatteryLevel(25.0f));
+    TEST_ASSERT_EQUAL(1, carBatteryLevel(50.0f));
+    TEST_ASSERT_EQUAL(1, carBatteryLevel(75.0f));
+    TEST_ASSERT_EQUAL(2, carBatteryLevel(75.1f));
+    TEST_ASSERT_EQUAL(2, carBatteryLevel(100.0f));
+}
+
+void test_car_battery_icon(void) {
+    // charging wins over the SoC level
+    TEST_ASSERT_EQUAL(3, carBatteryIcon(10.0f, true));
+    TEST_ASSERT_EQUAL(3, carBatteryIcon(50.0f, true));
+    TEST_ASSERT_EQUAL(3, carBatteryIcon(100.0f, true));
+    // not charging: level by SoC
+    TEST_ASSERT_EQUAL(0, carBatteryIcon(10.0f, false));
+    TEST_ASSERT_EQUAL(1, carBatteryIcon(50.0f, false));
+    TEST_ASSERT_EQUAL(2, carBatteryIcon(90.0f, false));
+}
+
 int main(int argc, char **argv) {
     UNITY_BEGIN();
 
@@ -108,6 +129,8 @@ int main(int argc, char **argv) {
     RUN_TEST(test_ha_state_starts_with);
     RUN_TEST(test_ha_state_to_float);
     RUN_TEST(test_ha_charging_state_short);
+    RUN_TEST(test_car_battery_level);
+    RUN_TEST(test_car_battery_icon);
     RUN_TEST(test_car_data_default_constructor);
     RUN_TEST(test_car_data_clear_resets_values);
     RUN_TEST(test_car_data_is_charging);

@@ -368,9 +368,16 @@ void WeatherDisplay::DrawCar(int x, int y, int dx, int dy) {
    int iconY = y + 32;
    int textY = y + 80;
 
-   // battery charge (SoC), drawn bold when batteryLow
+   // battery charge (SoC), charging shows a blitz icon, else the level; bold when batteryLow
    int cx = x + colW / 2;
-   DrawIcon(cx - 21, iconY, (uint16_t *)CARBATTERY42x42, 42, 42);
+   const uint16_t *battIcon;
+   switch (carBatteryIcon(car.soc, car.isCharging())) {
+      case 0:  battIcon = (uint16_t *)CARBATTERY_LOW42x42;       break;
+      case 1:  battIcon = (uint16_t *)CARBATTERY_MID42x42;       break;
+      case 3:  battIcon = (uint16_t *)CARBATTERY_CHARGING42x42;    break;
+      default: battIcon = (uint16_t *)CARBATTERY_FULL42x42;      break;
+   }
+   DrawIcon(cx - 21, iconY, battIcon, 42, 42);
    String socText = String(car.soc, 0) + " " + car.socUnit;
    if (car.batteryLow) {
       canvas.drawCentreString(socText, cx + 1, textY, 1); // 1px offset = bold on e-paper

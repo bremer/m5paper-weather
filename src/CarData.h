@@ -68,6 +68,21 @@ inline String haChargingStateShort(const String &state)
    return "Aus"; // not_charging or anything else
 }
 
+/* Battery icon level for the SoC: 0 = low (< 25%), 1 = mid (25-75%), 2 = full (> 75%). */
+inline int carBatteryLevel(float soc)
+{
+   if (soc < 25.0f)  return 0;
+   if (soc <= 75.0f) return 1;
+   return 2;
+}
+
+/* Battery icon selection: 3 = charging (blitz, level irrelevant), else 0/1/2 by SoC. */
+inline int carBatteryIcon(float soc, bool charging)
+{
+   if (charging) return 3;
+   return carBatteryLevel(soc);
+}
+
 class CarData {
 public:
    bool   success;        //!< success flag of all HA requests
