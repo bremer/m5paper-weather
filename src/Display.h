@@ -42,6 +42,8 @@ protected:
    // void DisplayDisplayWindSection(int x, int y, float angle, float windspeed, int radius);
 
    void DrawIcon(int x, int y, const uint16_t *icon, int dx = 64, int dy = 64, bool highContrast = false);
+   void DrawGlyph(const uint8_t *glyph, int x, int y, int size);
+   void DrawTempC(int x, int y, const String &text, int size);
 
    void DrawHead();
    void DrawRSSI(int x, int y);
@@ -148,12 +150,35 @@ void WeatherDisplay::DrawIcon(int x, int y, const uint16_t *icon, int dx /*= 64*
    }
 }
 
-/* Draw the sun information with sunrise and sunset */
+/* 'ß' as a custom 5x8 glyph (column bytes, bit0 = top row); the glcdfont U+00DF glyph looks like a small alpha */
+static const uint8_t SZ_GLYPH[5] = {0x7A, 0x85, 0x85, 0x46, 0xB8};
+
+/* Degree sign '°' as a custom 5x8 glyph with the ring at the top of the line; glcdfont 0xF8 sits mid-height */
+static const uint8_t DEG_GLYPH[5] = {0x02, 0x05, 0x05, 0x02, 0x00};
+
+/* Draw a custom 5x8 glyph (column bytes, bit0 = top row) scaled by size */
+void WeatherDisplay::DrawGlyph(const uint8_t *glyph, int x, int y, int size)
+{
+   for (int c = 0; c < 5; c++)
+      for (int r = 0; r < 8; r++)
+         if (glyph[c] & (1 << r))
+            canvas.fillRect(x + c * size, y + r * size, size, size, M5EPD_Canvas::G15);
+}
+
+/* Draw text + " °C" with the degree glyph raised to the top of the line */
+void WeatherDisplay::DrawTempC(int x, int y, const String &text, int size)
+{
+   canvas.setTextSize(size);
+   canvas.drawString(text + " ", x, y, 1);
+   int degX = x + (text.length() + 1) * 6 * size; // font 1 advances 6 px per char * size
+   DrawGlyph(DEG_GLYPH, degX, y, size);
+   canvas.drawString("C", degX + 6 * size, y, 1);
+}
+
+/* Draw the sun information with sunrise and sunset (no heading, used inside the outdoor section) */
 void WeatherDisplay::DrawSunInfo(int x, int y, int dx, int dy)
 {
    canvas.setTextSize(3);
-   canvas.drawCentreString("Astro", x + dx / 2, y + 7, 1);
-
    DrawIcon(x + 25, y + 30, (uint16_t *)SUNRISE64x64);
    DrawIcon(x + 25, y + 100, (uint16_t *)SUNSET64x64);
 
@@ -163,24 +188,34 @@ void WeatherDisplay::DrawSunInfo(int x, int y, int dx, int dy)
    }
 }
 
-/* Outdoor weather */
+/* Outdoor weather merged with the astro info: one section, astro left, weather right */
 void WeatherDisplay::DrawOutdoorInfo(int x, int y, int dx, int dy)
 {
    canvas.setTextSize(3);
-   canvas.drawCentreString("Aussen", x + dx / 2, y + 7, 1);
+   // "Außen" composed manually so the ß gets a proper glyph (glcdfont U+00DF looks like alpha);
+   // font 1 advance is 6 px per char at size 3, 5 chars total
+   int startX = x + dx / 2 - (5 * 6 * 3) / 2;
+   canvas.drawString("Au", startX, y + 7, 1);
+   DrawGlyph(SZ_GLYPH, startX + 2 * 6 * 3, y + 7, 3);
+   canvas.drawString("en", startX + 3 * 6 * 3, y + 7, 1);
 
-   DrawIcon(x + 25, y + 30, (uint16_t *)WIND64x64);
-   DrawIcon(x + 25, y + 100, (uint16_t *)TEMPERATURE64x64);
-   DrawIcon(x + 25, y + 170, (uint16_t *)HUMIDITY64x64);
-       
+   int half = dx / 2;
+   DrawSunInfo(x, y, half, dy); // astro in the left half
+
+   int wx = x + half; // weather in the right half: temp and humidity on top, wind at the bottom
+   DrawIcon(wx + 25, y + 30, (uint16_t *)TEMPERATURE64x64);
+   DrawIcon(wx + 25, y + 100, (uint16_t *)HUMIDITY64x64);
+   DrawIcon(wx + 25, y + 170, (uint16_t *)WIND64x64);
+
    if(myData.weather.success) {
-      canvas.drawRightString(String(toKmh(myData.weather.windspeed), 0) + " km/h", x + dx - 10, y + 60, 1);
+      DrawTempC(wx + 100, y + 45, String(myData.weather.temp, 0), 4);
       canvas.setTextSize(4);
-      canvas.drawString(String(myData.weather.temp, 0) + " C", x + 100, y + 115, 1);
-      canvas.drawString(String(myData.weather.humidity, 0) + " %", x + 100, y + 185, 1);
-   
-      canvas.setTextSize(2);
-      canvas.drawString("gefuhlt " + String(myData.weather.tempFeelsLike, 0) + " C", x + 60, y + 155, 1);
+      canvas.drawString(String(myData.weather.humidity, 0) + " %", wx + 100, y + 115, 1);
+
+      DrawTempC(wx + 70, y + 85, "gefuhlt " + String(myData.weather.tempFeelsLike, 0), 2);
+
+      canvas.setTextSize(3);
+      canvas.drawRightString(String(toKmh(myData.weather.windspeed), 0) + " km/h", wx + half - 10, y + 200, 1);
    }
 }
 
@@ -191,11 +226,11 @@ void WeatherDisplay::DrawIndoorInfo(int x, int y, int dx, int dy)
    canvas.drawCentreString("Innen", x + dx / 2, y + 7, 1);
 
    canvas.setTextSize(4);
-   DrawIcon(x + 25, y + 100, (uint16_t *)TEMPERATURE64x64);
-   canvas.drawString(String(myData.sht30Temperatur) + " C", x + 100, y + 115, 1);
+   DrawIcon(x + 25, y + 30, (uint16_t *)TEMPERATURE64x64);
+   DrawTempC(x + 100, y + 45, String(myData.sht30Temperatur), 4);
 
-   DrawIcon(x + 25, y + 170, (uint16_t *)HUMIDITY64x64);
-   canvas.drawString(String(myData.sht30Humidity) + " %", x + 100, y + 185, 1);
+   DrawIcon(x + 25, y + 100, (uint16_t *)HUMIDITY64x64);
+   canvas.drawString(String(myData.sht30Humidity) + " %", x + 100, y + 115, 1);
 }
 
 void WeatherDisplay::DrawStatusInfo(int x, int y, int dx, int dy)
@@ -346,13 +381,11 @@ void WeatherDisplay::Show()
    // outer frame
    canvas.drawRect(14, 34, maxX - 28, maxY - 44, M5EPD_Canvas::G15);
 
-   // top row: 4 equal columns
+   // top row: 3 columns (astro+outdoor merged, indoor, status)
    canvas.drawRect(15, 35, maxX - 30, 235, M5EPD_Canvas::G15);
-   canvas.drawLine(247, 35, 247, 270, M5EPD_Canvas::G15);
    canvas.drawLine(479, 35, 479, 270, M5EPD_Canvas::G15);
    canvas.drawLine(711, 35, 711, 270, M5EPD_Canvas::G15);
-   DrawSunInfo(15, 35, 232, 235);
-   DrawOutdoorInfo(247, 35, 232, 235);
+   DrawOutdoorInfo(15, 35, 464, 235);
    DrawIndoorInfo(479, 35, 232, 235);
    DrawStatusInfo(711, 35, 234, 235);
 
