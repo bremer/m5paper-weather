@@ -21,6 +21,7 @@
   */
 #pragma once
 #include <HTTPClient.h>
+#include <WiFiClientSecure.h>
 #include <ArduinoJson.h>
 #include "Data.h"
 #include <Config.h>
@@ -43,11 +44,13 @@ public:
    }
 
    bool GetNextMatchJsonDoc(DynamicJsonDocument &doc) {
+      WiFiClientSecure client;
+      client.setInsecure(); // TLS without certificate pinning
       HTTPClient http;
 
       String uri = server + pathNextMatch;
       LOG_HTTP_REQUEST(uri);
-      http.begin(uri);
+      http.begin(client, uri);
       int httpCode = http.GET();
       LOG_HTTP_RESPONSE_CODE(httpCode);
 
@@ -70,11 +73,13 @@ public:
    }
 
    bool GetSpieltagJsonDoc(DynamicJsonDocument &doc) {
+      WiFiClientSecure client;
+      client.setInsecure(); // TLS without certificate pinning
       HTTPClient http;
 
       String uri = server + pathSpieltag;
       LOG_HTTP_REQUEST(uri);
-      http.begin(uri);
+      http.begin(client, uri);
       int httpCode = http.GET();
       LOG_HTTP_RESPONSE_CODE(httpCode);
 

@@ -64,18 +64,6 @@ protected:
       car.gpsAccuracy   = root["attributes"]["gps_accuracy"].as<float>();
    }
 
-   /* Keep only the keys we need from every state object to bound memory. */
-   static void BuildFilter(JsonDocument &filter)
-   {
-      JsonObject f = HaStatesArrayFilter(filter);
-      f["entity_id"] = true;
-      f["state"] = true;
-      f["attributes"]["unit_of_measurement"] = true;
-      f["attributes"]["latitude"] = true;
-      f["attributes"]["longitude"] = true;
-      f["attributes"]["gps_accuracy"] = true;
-   }
-
 public:
    HaCar()
    {
@@ -88,23 +76,14 @@ public:
       success = false;
    }
 
-   /* One request, then fill the car data from the matching entities.
+   /* Fill the car data from the shared /api/states document
+      (fetched once per wakeup in main.cpp).
       Partial success counts: success is true when at least one of the
       car entities was delivered. */
-   bool GetCar(MyData &myData)
+   bool GetCar(MyData &myData, JsonDocument &doc)
    {
       CarData &car = myData.car;
       car.Clear();
-
-      DynamicJsonDocument doc(HA_STATES_DOC_SIZE);
-      StaticJsonDocument<256> filter;
-      BuildFilter(filter);
-
-      if (!HaGetStatesJsonDoc(doc, filter)) {
-         car.success = false;
-         success = false;
-         return false;
-      }
 
       int found = 0;
       JsonObject root;

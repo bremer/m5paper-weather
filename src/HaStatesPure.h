@@ -33,6 +33,20 @@ inline JsonObject HaStatesArrayFilter(JsonDocument &filter)
    return filter.to<JsonArray>().createNestedObject();
 }
 
+/* Combined deserialization filter for the one shared /api/states request:
+   keeps only the keys needed by HaSolar and HaCar (incl. the car location
+   GPS attributes). */
+inline void HaBuildStatesFilter(JsonDocument &filter)
+{
+   JsonObject f = HaStatesArrayFilter(filter);
+   f["entity_id"] = true;
+   f["state"] = true;
+   f["attributes"]["unit_of_measurement"] = true;
+   f["attributes"]["latitude"] = true;
+   f["attributes"]["longitude"] = true;
+   f["attributes"]["gps_accuracy"] = true;
+}
+
 /* Find one state object inside the states array by its entity_id. */
 inline JsonObject HaFindEntity(JsonDocument &doc, const char *entityId)
 {

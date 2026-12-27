@@ -60,8 +60,6 @@ protected:
 
    String shortenTeamname(const String &team2);
 
-   void DrawGraph(int x, int y, int dx, int dy, String title, boolean titleRight, int xMin, int xMax, int yMin, int yMax, float values[]);
-
 public:
    WeatherDisplay(MyData &md, int x = 960, int y = 540)
        : myData(md), maxX(x), maxY(y)
@@ -218,69 +216,7 @@ void WeatherDisplay::DrawStatusInfo(int x, int y, int dx, int dy)
    canvas.drawCentreString("in " + String(myData.sleepForMinutes) + " Min.", x + dx / 2, y + 220, 1);
 }
 
-/* Draw one hourly weather information */
-// void WeatherDisplay::DrawDaily(int x, int y, int dx, int dy, Weather &weather, int index)
-// {
-//    time_t time = weather.dailyTime[index];
-//    int temp = weather.dailyMaxTemp[index];
-//    String main = weather.dailyMain[index];
-//    String icon = weather.dailyIcon[index];
-
-
-//    char const *weekdays[] = {"", "So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
-//    const char *wd = weekdays[weekday(time)];
-   
-//    if(myData.weather.success) {
-//       canvas.setTextSize(2);
-//       canvas.drawCentreString(wd, x + dx / 2, y + 10, 1);
-//       canvas.drawCentreString(String(temp) + " C", x + dx / 2, y + 30, 1);
-//    }
-   
-//    int iconX = x + dx / 2 - 32;
-//    int iconY = y + 50;
-
-//    if (icon == "01d")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_01d, 64, 64, true);
-//    else if (icon == "01n")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_03n, 64, 64, true);
-//    else if (icon == "02d")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_02d, 64, 64, true);
-//    else if (icon == "02n")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_02n, 64, 64, true);
-//    else if (icon == "03d")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_03d, 64, 64, true);
-//    else if (icon == "03n")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_03n, 64, 64, true);
-//    else if (icon == "04d")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_04d, 64, 64, true);
-//    else if (icon == "04n")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_03n, 64, 64, true);
-//    else if (icon == "09d")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_09d, 64, 64, true);
-//    else if (icon == "09n")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_09n, 64, 64, true);
-//    else if (icon == "10d")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_10d, 64, 64, true);
-//    else if (icon == "10n")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_03n, 64, 64, true);
-//    else if (icon == "11d")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_11d, 64, 64, true);
-//    else if (icon == "11n")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_11n, 64, 64, true);
-//    else if (icon == "13d")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_13d, 64, 64, true);
-//    else if (icon == "13n")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_13n, 64, 64, true);
-//    else if (icon == "50d")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_50d, 64, 64, true);
-//    else if (icon == "50n")
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_50n, 64, 64, true);
-//    else
-//       DrawIcon(iconX, iconY, (uint16_t *)image_data_unknown, 64, 64, true);
-// }
-
 void WeatherDisplay::DrawTraffic(int x, int y, int dx, int dy){
-   canvas.setTextSize(2);
    canvas.setTextSize(2);
    canvas.drawCentreString("Fahrzeit", x + dx / 2, y + 10, 1);
    canvas.drawString(String(CITY_NAME) + " -> " + String(WORK_NAME) + " in       Minuten", x + 10, y + 46);
@@ -344,10 +280,6 @@ void WeatherDisplay::DrawSolar(int x, int y, int dx, int dy) {
       canvas.drawString(solar_power, x + 30, y + 60);
       canvas.drawString(solar_production, x + dx/2, y + 60);
    }
-
-   // DrawGraph(x + 15, y + 2, 415, 115, "mm", RIGHT, xMin, xSteps, 0, myData.weather.maxRain, myData.weather.forecastHourlyRain);
-   // DrawGraph(x + 15, y + 2, 415, 115, "mm", RIGHT, xMin, xSteps, 0, myData.weather.maxRain, myData.weather.forecastHourlySnow);
-   // DrawGraph(x + 15, y + 2, 415, 115, "'C", LEFT, xMin, xSteps, myData.weather.minTemp, myData.weather.maxTemp, myData.weather.forecastHourlyTemp);
 }
 
 /* Draw the car data: battery SoC, range and a location placeholder */
@@ -390,106 +322,6 @@ void WeatherDisplay::DrawCar(int x, int y, int dx, int dy) {
    cx = x + colW * 5 / 2;
    DrawIcon(cx - 21, iconY, (uint16_t *)CARPIN42x42, 42, 42);
    canvas.drawCentreString("?", cx, textY, 1);
-}
-
-/* Draw a graph with x- and y-axis and values */
-void WeatherDisplay::DrawGraph(int x, int y, int dx, int dy, String title, boolean titleRight, int xMin, int xSteps, int yMin, int yMax, float values[]) {
-   int textWidth = 12;
-   int graphX = x + textWidth + 20;
-   int graphY = y + 10;
-   int graphDX = dx - textWidth - 20;
-   int graphDY = dy - 30;
-   float xStep = graphDX / xSteps;
-   int iOldX = 0;
-   int iOldY = 0;
-
-
-   // first characters of the title
-   canvas.setTextSize(2);
-   if (titleRight) {
-      canvas.drawString(title, x + dx + 15, y + 48, 1);       
-   } else {
-      canvas.drawRightString(title, x + 15, y + 48, 1);       
-   }
-   
-   // y scale min and max
-   canvas.setTextSize(2);
-   String yMinString = String(yMin);
-   String yMaxString = String(yMax);
-   if (titleRight) {
-      canvas.drawString(yMaxString, x + graphDX + 38, graphY - 5);
-      canvas.drawString(yMinString, x + graphDX + 38, graphY + graphDY - 3);
-   } else {
-      canvas.drawString(yMaxString, x + 2, graphY - 5);
-      canvas.drawString(yMinString, x + 2, graphY + graphDY - 3);
-   }
-   
-   if (!titleRight) {
-      for (int i = 0; i <= xSteps; i++)
-      {
-         // x scale mod 24
-         canvas.drawString(String((xMin + i)%24), graphX + i * xStep - 10, graphY + graphDY + 5);
-      }
-   }
-
-   canvas.drawRect(graphX, graphY, graphDX, graphDY, M5EPD_Canvas::G15);
-   if (yMin < 0 && yMax > 0)
-   { // null line?
-      float yValueDX = (float)graphDY / (yMax - yMin);
-      int yPos = graphY + graphDY - (0.0 - yMin) * yValueDX;
-
-      if (yPos > graphY + graphDY)
-         yPos = graphY + graphDY;
-      if (yPos < graphY)
-         yPos = graphY;
-
-      if (titleRight) {
-         canvas.drawString("0", graphX + graphDX + 26, yPos);
-      } else {
-         canvas.drawString("0", graphX - 20, yPos);
-      }
-      for (int xDash = graphX; xDash < graphX + graphDX - 10; xDash += 10)
-      {
-         canvas.drawLine(xDash, yPos, xDash + 5, yPos, M5EPD_Canvas::G15);
-      }
-   }
-   for (int i = 0; i <= xSteps; i++)
-   {
-      float yValue = values[i];
-      float yValueDY = (float)graphDY / (yMax - yMin);
-      int h = (yValue - yMin) * yValueDY;
-      int xPos = graphX + graphDX / xSteps * i;
-      int yPos = graphY + graphDY - h;
-
-      if (yPos > graphY + graphDY)
-         yPos = graphY + graphDY;
-      if (yPos < graphY)
-         yPos = graphY;
-
-      if (titleRight) {
-         // bar chart for right side data 
-         uint barWidth =  xStep;
-         uint xbar = xPos - barWidth/2;
-         if (i == 0) {
-            barWidth = barWidth / 2;
-            xbar = xPos;
-         } else if (i == xSteps) {
-            barWidth = barWidth / 2;
-            xbar = xPos - barWidth;
-         }
-
-         canvas.fillRect(xbar, yPos, barWidth, h, M5EPD_Canvas::G2);
-      } else {
-         canvas.fillCircle(xPos, yPos, 2, M5EPD_Canvas::G15);
-      }
-
-      if (!titleRight && i > 0)
-      {
-         canvas.drawLine(iOldX, iOldY, xPos, yPos, M5EPD_Canvas::G15);
-      }
-      iOldX = xPos;
-      iOldY = yPos;
-   }
 }
 
 /* Main function to show all the data to the e-paper */

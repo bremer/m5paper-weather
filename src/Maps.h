@@ -21,6 +21,7 @@
   */
 #pragma once
 #include <HTTPClient.h>
+#include <WiFiClientSecure.h>
 #include <ArduinoJson.h>
 #include "Data.h"
 #include <Config.h>
@@ -36,11 +37,13 @@ protected:
 
    bool GetMapsJsonDoc(DynamicJsonDocument &doc)
    {
+      WiFiClientSecure client;
+      client.setInsecure(); // TLS without certificate pinning
       HTTPClient http;
 
       String uri = server + uri_distance;
       LOG_HTTP_REQUEST(uri);
-      http.begin(uri);
+      http.begin(client, uri);
       int httpCode = http.GET();
       LOG_HTTP_RESPONSE_CODE(httpCode);
 

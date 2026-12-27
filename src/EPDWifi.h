@@ -23,10 +23,8 @@
 #include <WiFi.h>
 
 /* Start and connect to the wifi */
-bool StartWiFi(int &rssi) 
+bool StartWiFi(int &rssi)
 {
-   IPAddress dns(8, 8, 8, 8); // Google DNS
-   
    WiFi.mode(WIFI_STA);
    WiFi.disconnect();
    WiFi.setAutoConnect(true);

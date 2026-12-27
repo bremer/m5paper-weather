@@ -115,7 +115,8 @@ protected:
 
 public:
    WeatherCurrent()
-      : currentTime(0)
+      : success(false)
+      , currentTime(0)
       , currentTimeOffset(0)
       , sunrise(0)
       , sunset(0)
@@ -131,6 +132,7 @@ public:
    /* Clear the internal data. */
    void Clear()
    {
+      success           = false;
       currentTime       = 0;
       currentTimeOffset = 0;
       sunrise           = 0;

@@ -98,6 +98,32 @@ void test_find_entity_in_unfiltered_doc(void) {
     TEST_ASSERT_EQUAL_STRING("on", root["state"].as<const char *>());
 }
 
+// The combined filter used by the single shared /api/states request in
+// main.cpp: keeps entity_id/state/unit_of_measurement and the car location
+// GPS attributes, drops everything else.
+void test_combined_states_filter(void) {
+    DynamicJsonDocument doc(8 * 1024);
+    StaticJsonDocument<256> filter;
+    HaBuildStatesFilter(filter);
+
+    DeserializationError err = deserializeJson(doc, STATES_JSON, DeserializationOption::Filter(filter));
+
+    TEST_ASSERT_EQUAL(0, (int)err.code());
+    TEST_ASSERT_EQUAL(7, doc.as<JsonArray>().size());
+
+    JsonObject soc = HaFindEntity(doc, "sensor.outdoor_id_3_soc");
+    TEST_ASSERT_FALSE(soc.isNull());
+    TEST_ASSERT_EQUAL_STRING("%", soc["attributes"]["unit_of_measurement"].as<const char *>());
+    TEST_ASSERT_TRUE(soc["attributes"]["device_class"].isNull());
+
+    JsonObject loc = HaFindEntity(doc, "device_tracker.outdoor_id_3_standort");
+    TEST_ASSERT_FALSE(loc.isNull());
+    TEST_ASSERT_EQUAL_STRING("not_home", loc["state"].as<const char *>());
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, 53.178549f, loc["attributes"]["latitude"].as<float>());
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, 8.690073f, loc["attributes"]["longitude"].as<float>());
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, loc["attributes"]["gps_accuracy"].as<float>());
+}
+
 // Regression guard: an OBJECT filter on a root array silently drops all
 // elements in ArduinoJson 6.17 (err stays Ok) - this was the original bug.
 void test_object_filter_on_root_array_drops_everything(void) {
@@ -121,6 +147,7 @@ int main(int argc, char **argv) {
     RUN_TEST(test_find_entity_location_attributes);
     RUN_TEST(test_find_entity_missing_returns_null);
     RUN_TEST(test_find_entity_in_unfiltered_doc);
+    RUN_TEST(test_combined_states_filter);
     RUN_TEST(test_object_filter_on_root_array_drops_everything);
 
     return UNITY_END();

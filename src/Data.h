@@ -24,7 +24,6 @@
 #include "WeatherCurrent.h"
 #include "LeagueData.h"
 #include "CarData.h"
-#include <nvs.h>
 
 
 /**
@@ -33,8 +32,6 @@
 class MyData
 {
 public:
-   uint16_t nvsCounter;      //!< Non volatile counter
-
    int     wifiRSSI;         //!< The wifi signal strength
    float   batteryVolt;      //!< The current battery voltage
    int     batteryCapacity;  //!< The current battery capacity
@@ -66,6 +63,11 @@ public:
       , batteryCapacity(0)
       , sht30Temperatur(0)
       , sht30Humidity(0)
+      , solar_success(false)
+      , solar_current_unit("")
+      , solar_current_power(0)
+      , solar_today_unit("")
+      , solar_today_production(0.0f)
       , mapsWorkDurationInTraffic(0)
       , mapsHomeDurationInTraffic(0)
       , sleepForMinutes(30)
@@ -97,24 +99,5 @@ public:
       Serial.println("Sunrise: "         + getDateTimeString(weather.sunrise));
       Serial.println("Sunset: "          + getDateTimeString(weather.sunset));
       Serial.println("Windspeed: "       + String(weather.windspeed));
-   }
-
-   /* Load the NVS data from the non volatile memory */
-   void LoadNVS()
-   {
-      nvs_handle nvs_arg;
-      nvs_open("Setting", NVS_READONLY, &nvs_arg);
-      nvs_get_u16(nvs_arg, "nvsCounter", &nvsCounter);
-      nvs_close(nvs_arg);
-   }
-   
-   /* Store the NVS data to the non volatile memory */
-   void SaveNVS()
-   {
-      nvs_handle nvs_arg;
-      nvs_open("Setting", NVS_READWRITE, &nvs_arg);
-      nvs_set_u16(nvs_arg, "nvsCounter", nvsCounter);
-      nvs_commit(nvs_arg);
-      nvs_close(nvs_arg);
    }
 };

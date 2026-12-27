@@ -35,6 +35,7 @@
 #include "OpenLigaLeague.h"
 #include "HaSolar.h"
 #include "HaCar.h"
+#include "HaStates.h"
 #include "Maps.h"
 
 MyData         myData;            // The collection of the global data
@@ -124,13 +125,17 @@ void setup()
       getSleepTime(myData);
       openLigaLeagueM.GetOpenLiga(myData.leagueM);
       openLigaLeagueF.GetOpenLiga(myData.leagueF);
-      hasolar.GetSolar(myData);
-      hacar.GetCar(myData);
+      // one shared /api/states request for solar and car
+      DynamicJsonDocument haStatesDoc(HA_STATES_DOC_SIZE);
+      StaticJsonDocument<256> haStatesFilter;
+      HaBuildStatesFilter(haStatesFilter);
+      HaGetStatesJsonDoc(haStatesDoc, haStatesFilter);
+      hasolar.GetSolar(myData, haStatesDoc);
+      hacar.GetCar(myData, haStatesDoc);
       if(isTimeBefore(21, 0) && isTimeAfter(4, 0)) {
          maps.GetMaps(myData);
       }
 
-      getSleepTime(myData);
       M5.EPD.Clear(true);
       myData.Dump();
       myDisplay.Show();

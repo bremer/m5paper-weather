@@ -32,19 +32,6 @@ class HaSolar
 public:
    bool   success;                        // success of request
 
-    String unit_of_measurement;
-    String current_power;
-
-protected:
-   /* Keep only the keys we need from every state object to bound memory. */
-   static void BuildFilter(JsonDocument &filter)
-   {
-      JsonObject f = HaStatesArrayFilter(filter);
-      f["entity_id"] = true;
-      f["state"] = true;
-      f["attributes"]["unit_of_measurement"] = true;
-   }
-
 public:
    HaSolar()
    {
@@ -55,39 +42,29 @@ public:
    void Clear()
    {
       success = false;
-      unit_of_measurement = "";
-      current_power  = "";
-    }
+   }
 
-   /* One request, then fill the solar data from the matching entities. */
-   bool GetSolar(MyData &myData)
+   /* Fill the solar data from the shared /api/states document
+      (fetched once per wakeup in main.cpp). */
+   bool GetSolar(MyData &myData, JsonDocument &doc)
    {
-      DynamicJsonDocument doc(HA_STATES_DOC_SIZE);
-      StaticJsonDocument<256> filter;
-      BuildFilter(filter);
-
-      bool requestOk = HaGetStatesJsonDoc(doc, filter);
-
       bool currentOk = false;
       bool todayOk = false;
 
-      if (requestOk)
+      JsonObject root = HaFindEntity(doc, HA_SOLAR_ENTITY_CURRENT);
+      if (!root.isNull())
       {
-         JsonObject root = HaFindEntity(doc, HA_SOLAR_ENTITY_CURRENT);
-         if (!root.isNull())
-         {
-            myData.solar_current_power = root["state"].as<int>();
-            myData.solar_current_unit = root["attributes"]["unit_of_measurement"].as<String>();
-            currentOk = true;
-         }
+         myData.solar_current_power = root["state"].as<int>();
+         myData.solar_current_unit = root["attributes"]["unit_of_measurement"].as<String>();
+         currentOk = true;
+      }
 
-         root = HaFindEntity(doc, HA_SOLAR_ENTITY_TODAY);
-         if (!root.isNull())
-         {
-            myData.solar_today_production = root["state"].as<float>();
-            myData.solar_today_unit = root["attributes"]["unit_of_measurement"].as<String>();
-            todayOk = true;
-         }
+      root = HaFindEntity(doc, HA_SOLAR_ENTITY_TODAY);
+      if (!root.isNull())
+      {
+         myData.solar_today_production = root["state"].as<float>();
+         myData.solar_today_unit = root["attributes"]["unit_of_measurement"].as<String>();
+         todayOk = true;
       }
 
       LOG_HA_FOUND("solar", (currentOk ? 1 : 0) + (todayOk ? 1 : 0));
