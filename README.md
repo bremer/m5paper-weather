@@ -6,7 +6,6 @@ You can create your own icons with [LCD Image Converter](https://github.com/rius
 ## Features:
 
 * Local weather forecast
-* Astronauts currently in space 
 * Coraona virus incidence
 * Travel time e.g. to your work
 
@@ -23,7 +22,6 @@ Settings:
 * Options -> Conversion... -> Preset: Color R5G6B5
 * Options -> Image -> Block size: 8 bit
 
-Astronaut from https://www.flaticon.com/free-icon/astronaut_500379
 Wind from https://github.com/erikflowers/weather-icons/
 
 ### Alternative: free SVG icons (used for the car icons CAR*42x42)

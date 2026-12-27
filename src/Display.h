@@ -157,15 +157,12 @@ void WeatherDisplay::DrawSunInfo(int x, int y, int dx, int dy)
    canvas.drawCentreString("Astro", x + dx / 2, y + 7, 1); 
    canvas.drawLine(x, y + 35, x + dx, y + 35, M5EPD_Canvas::G15);
 
-   DrawIcon(x + 25, y + 40, (uint16_t *)ASTRONAUT64x64);
-   DrawIcon(x + 25, y + 110, (uint16_t *)SUNRISE64x64);
-   DrawIcon(x + 25, y + 180, (uint16_t *)SUNSET64x64);
-
-   canvas.drawRightString(String(myData.astronauts), x + dx - 50, y + 70, 1);
+   DrawIcon(x + 25, y + 40, (uint16_t *)SUNRISE64x64);
+   DrawIcon(x + 25, y + 110, (uint16_t *)SUNSET64x64);
 
    if(myData.weather.success) {
-      canvas.drawRightString(getHourMinString(myData.weather.sunrise), x + dx - 10, y + 140, 1);
-      canvas.drawRightString(getHourMinString(myData.weather.sunset), x + dx - 10, y + 210, 1);
+      canvas.drawRightString(getHourMinString(myData.weather.sunrise), x + dx - 10, y + 70, 1);
+      canvas.drawRightString(getHourMinString(myData.weather.sunset), x + dx - 10, y + 140, 1);
    }
 }
 

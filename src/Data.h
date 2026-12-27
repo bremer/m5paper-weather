@@ -41,8 +41,6 @@ public:
    int     sht30Temperatur;  //!< SHT30 temperature
    int     sht30Humidity;    //!< SHT30 humidity
 
-   int     astronauts;       // astronauts in space
-
    LeagueData leagueM;        // OpenLiga
    LeagueData leagueF;        // OpenLiga
 
@@ -68,7 +66,6 @@ public:
       , batteryCapacity(0)
       , sht30Temperatur(0)
       , sht30Humidity(0)
-      , astronauts(0)
       , mapsWorkDurationInTraffic(0)
       , mapsHomeDurationInTraffic(0)
       , sleepForMinutes(30)
@@ -87,7 +84,6 @@ public:
       Serial.println("BatteryCapacity: " + String(batteryCapacity));
       Serial.println("Sht30Temperatur: " + String(sht30Temperatur));
       Serial.println("Sht30Humidity: "   + String(sht30Humidity));
-      Serial.println("Astronauts: "      + String(astronauts));
       
       Serial.println("HA solar: " + String(solar_current_power) + " " + solar_current_unit);
       Serial.println("          " + String(solar_today_production) + " " + solar_today_unit);
