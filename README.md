@@ -26,6 +26,24 @@ Settings:
 Astronaut from https://www.flaticon.com/free-icon/astronaut_500379
 Wind from https://github.com/erikflowers/weather-icons/
 
+### Alternative: free SVG icons (used for the car icons CAR*42x42)
+
+The car icons in `src/Icons.h` were generated from Material Design Icons
+(MIT License, (c) Pictogrammers, https://pictogrammers.com) via the Iconify API:
+
+```bash
+# 1. download SVG (black on transparent), e.g. https://api.iconify.design/mdi/battery-outline.svg?height=64&color=%23000000
+# 2. render to PNG 42x42 with cairosvg, composite on white, convert to 4-bit gray with Pillow
+# 3. emit a C array: static const uint8_t NAME42x42[42*42*2] = { ... };
+```
+
+Icon data format (read by `WeatherDisplay::DrawIcon` in `src/Display.h`):
+
+* `uint8_t` array with 2 bytes per pixel, little-endian `uint16_t`
+* high nibble of the uint16 = brightness (15 = white, 0 = black)
+* `DrawIcon` maps it to the e-paper gray level via `15 - (pixel / 4096)`
+* array size = width * height * 2 bytes, stride in `DrawIcon` = width (pass dx/dy)
+
 ## Tests
 
 ### Run with PlatformIO (recommended in VS Code)

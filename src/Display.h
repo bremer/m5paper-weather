@@ -54,9 +54,6 @@ protected:
 
    void DrawSolar(int x, int y, int dx, int dy);
    void DrawCar(int x, int y, int dx, int dy);
-   void DrawCarBattery(int x, int y, float soc);
-   void DrawCarGauge(int cx, int cy);
-   void DrawCarPin(int cx, int cy);
 
    void DrawTraffic(int x, int y, int dx, int dy);
    void DrawLeague(LeagueData data, String title, int x, int y, int dx, int dy);
@@ -356,39 +353,6 @@ void WeatherDisplay::DrawSolar(int x, int y, int dx, int dy) {
    // DrawGraph(x + 15, y + 2, 415, 115, "'C", LEFT, xMin, xSteps, myData.weather.minTemp, myData.weather.maxTemp, myData.weather.forecastHourlyTemp);
 }
 
-/* Battery icon with fill level proportional to soc, bold outline (38x22 at x,y) */
-void WeatherDisplay::DrawCarBattery(int x, int y, float soc) {
-   canvas.fillRect(x, y, 34, 22, M5EPD_Canvas::G15);
-   canvas.fillRect(x + 2, y + 2, 30, 18, M5EPD_Canvas::G0);
-   canvas.fillRect(x + 34, y + 7, 4, 8, M5EPD_Canvas::G15);
-   int fillW = (int)(30 * soc / 100.0f);
-   if (fillW > 0) {
-      canvas.fillRect(x + 2, y + 2, fillW, 18, M5EPD_Canvas::G15);
-   }
-}
-
-/* Speedometer icon (half circle with needle), bold, centered at cx,cy */
-void WeatherDisplay::DrawCarGauge(int cx, int cy) {
-   DrawCircle(cx, cy, 18, M5EPD_Canvas::G15, 180, 360);
-   DrawCircle(cx, cy, 17, M5EPD_Canvas::G15, 180, 360);
-   canvas.drawLine(cx - 18, cy, cx + 18, cy, M5EPD_Canvas::G15);
-   canvas.drawLine(cx - 18, cy + 1, cx + 18, cy + 1, M5EPD_Canvas::G15);
-   canvas.drawLine(cx, cy, cx + 12, cy - 12, M5EPD_Canvas::G15);
-   canvas.drawLine(cx + 1, cy, cx + 13, cy - 12, M5EPD_Canvas::G15);
-   canvas.fillCircle(cx, cy, 3, M5EPD_Canvas::G15);
-}
-
-/* Location pin icon, bold, centered at cx,cy */
-void WeatherDisplay::DrawCarPin(int cx, int cy) {
-   DrawCircle(cx, cy - 8, 10, M5EPD_Canvas::G15, 0, 360);
-   DrawCircle(cx, cy - 8, 9, M5EPD_Canvas::G15, 0, 360);
-   canvas.drawLine(cx - 8, cy + 1, cx, cy + 16, M5EPD_Canvas::G15);
-   canvas.drawLine(cx - 7, cy + 2, cx + 1, cy + 16, M5EPD_Canvas::G15);
-   canvas.drawLine(cx + 8, cy + 1, cx, cy + 16, M5EPD_Canvas::G15);
-   canvas.drawLine(cx + 7, cy + 2, cx - 1, cy + 16, M5EPD_Canvas::G15);
-   canvas.fillCircle(cx, cy - 8, 4, M5EPD_Canvas::G15);
-}
-
 /* Draw the car data: battery SoC, range and a location placeholder */
 void WeatherDisplay::DrawCar(int x, int y, int dx, int dy) {
    canvas.setTextSize(3);
@@ -401,14 +365,12 @@ void WeatherDisplay::DrawCar(int x, int y, int dx, int dy) {
 
    const CarData &car = myData.car;
    int colW  = dx / 3;
-   int iconY = y + 40;
-   int textY = y + 88;
-
-   canvas.setTextSize(3);
+   int iconY = y + 32;
+   int textY = y + 80;
 
    // battery charge (SoC), drawn bold when batteryLow
    int cx = x + colW / 2;
-   DrawCarBattery(cx - 19, iconY + 9, car.soc);
+   DrawIcon(cx - 21, iconY, (uint16_t *)CARBATTERY42x42, 42, 42);
    String socText = String(car.soc, 0) + " " + car.socUnit;
    if (car.batteryLow) {
       canvas.drawCentreString(socText, cx + 1, textY, 1); // 1px offset = bold on e-paper
@@ -417,12 +379,12 @@ void WeatherDisplay::DrawCar(int x, int y, int dx, int dy) {
 
    // range
    cx = x + colW * 3 / 2;
-   DrawCarGauge(cx, iconY + 20);
+   DrawIcon(cx - 21, iconY, (uint16_t *)CARGAUGE42x42, 42, 42);
    canvas.drawCentreString(String(car.range, 0) + " " + car.rangeUnit, cx, textY, 1);
 
    // location (placeholder for now)
    cx = x + colW * 5 / 2;
-   DrawCarPin(cx, iconY + 18);
+   DrawIcon(cx - 21, iconY, (uint16_t *)CARPIN42x42, 42, 42);
    canvas.drawCentreString("?", cx, textY, 1);
 }
 
