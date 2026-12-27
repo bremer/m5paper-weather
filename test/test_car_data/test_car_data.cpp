@@ -90,6 +90,16 @@ void test_car_data_is_home(void) {
     TEST_ASSERT_FALSE(car.isHome());
 }
 
+void test_ha_charging_state_short(void) {
+    TEST_ASSERT_EQUAL_STRING("AC", haChargingStateShort("charging_ac").c_str());
+    TEST_ASSERT_EQUAL_STRING("DC", haChargingStateShort("charging_dc").c_str());
+    TEST_ASSERT_EQUAL_STRING("?", haChargingStateShort("charging_unknown").c_str());
+    TEST_ASSERT_EQUAL_STRING("Stecker", haChargingStateShort("plugged_in").c_str());
+    TEST_ASSERT_EQUAL_STRING("Aus", haChargingStateShort("not_charging").c_str());
+    TEST_ASSERT_EQUAL_STRING("Aus", haChargingStateShort("").c_str());
+    TEST_ASSERT_EQUAL_STRING("Aus", haChargingStateShort("unavailable").c_str());
+}
+
 int main(int argc, char **argv) {
     UNITY_BEGIN();
 
@@ -97,6 +107,7 @@ int main(int argc, char **argv) {
     RUN_TEST(test_ha_state_is_valid);
     RUN_TEST(test_ha_state_starts_with);
     RUN_TEST(test_ha_state_to_float);
+    RUN_TEST(test_ha_charging_state_short);
     RUN_TEST(test_car_data_default_constructor);
     RUN_TEST(test_car_data_clear_resets_values);
     RUN_TEST(test_car_data_is_charging);

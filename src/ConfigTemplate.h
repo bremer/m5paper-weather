@@ -32,6 +32,9 @@
 #define HOMEASSISTANT_PORT 8123
 #define HOMEASSISTANT_API  "your homeassistant api key"
 
+// Display name of the car (Home Assistant entities below must match your HA)
+#define CAR_NAME           "ID.3"
+
 // https://www.openligadb.de/
 #define LEAGUE_M           "bl1"  // male
 #define LEAGUE_M_ID        4937   // Bundesliga Maenner 26/27

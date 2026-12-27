@@ -17,7 +17,7 @@
 /**
   * @file CarData.h
   *
-  * Data class for the VW ID.3 values read from Home Assistant,
+  * Data class for the car values read from Home Assistant,
   * plus pure helper functions for HA state strings (natively testable).
   */
 #pragma once
@@ -56,6 +56,16 @@ inline bool haStateStartsWith(const String &state, const char *prefix)
 inline float haStateToFloat(const String &state)
 {
    return strtof(state.c_str(), nullptr);
+}
+
+/* Short display text for a HA charging state (charging_ac, charging_dc, ...). */
+inline String haChargingStateShort(const String &state)
+{
+   if (state == "charging_ac")      return "AC";
+   if (state == "charging_dc")      return "DC";
+   if (state == "charging_unknown") return "?";
+   if (state == "plugged_in")       return "Stecker";
+   return "Aus"; // not_charging or anything else
 }
 
 class CarData {

@@ -53,6 +53,10 @@ protected:
    void DrawStatusInfo(int x, int y, int dx, int dy);
 
    void DrawSolar(int x, int y, int dx, int dy);
+   void DrawCar(int x, int y, int dx, int dy);
+   void DrawCarBattery(int x, int y, float soc);
+   void DrawCarGauge(int cx, int cy);
+   void DrawCarPin(int cx, int cy);
 
    void DrawTraffic(int x, int y, int dx, int dy);
    void DrawLeague(LeagueData data, String title, int x, int y, int dx, int dy);
@@ -352,6 +356,76 @@ void WeatherDisplay::DrawSolar(int x, int y, int dx, int dy) {
    // DrawGraph(x + 15, y + 2, 415, 115, "'C", LEFT, xMin, xSteps, myData.weather.minTemp, myData.weather.maxTemp, myData.weather.forecastHourlyTemp);
 }
 
+/* Battery icon with fill level proportional to soc, bold outline (38x22 at x,y) */
+void WeatherDisplay::DrawCarBattery(int x, int y, float soc) {
+   canvas.fillRect(x, y, 34, 22, M5EPD_Canvas::G15);
+   canvas.fillRect(x + 2, y + 2, 30, 18, M5EPD_Canvas::G0);
+   canvas.fillRect(x + 34, y + 7, 4, 8, M5EPD_Canvas::G15);
+   int fillW = (int)(30 * soc / 100.0f);
+   if (fillW > 0) {
+      canvas.fillRect(x + 2, y + 2, fillW, 18, M5EPD_Canvas::G15);
+   }
+}
+
+/* Speedometer icon (half circle with needle), bold, centered at cx,cy */
+void WeatherDisplay::DrawCarGauge(int cx, int cy) {
+   DrawCircle(cx, cy, 18, M5EPD_Canvas::G15, 180, 360);
+   DrawCircle(cx, cy, 17, M5EPD_Canvas::G15, 180, 360);
+   canvas.drawLine(cx - 18, cy, cx + 18, cy, M5EPD_Canvas::G15);
+   canvas.drawLine(cx - 18, cy + 1, cx + 18, cy + 1, M5EPD_Canvas::G15);
+   canvas.drawLine(cx, cy, cx + 12, cy - 12, M5EPD_Canvas::G15);
+   canvas.drawLine(cx + 1, cy, cx + 13, cy - 12, M5EPD_Canvas::G15);
+   canvas.fillCircle(cx, cy, 3, M5EPD_Canvas::G15);
+}
+
+/* Location pin icon, bold, centered at cx,cy */
+void WeatherDisplay::DrawCarPin(int cx, int cy) {
+   DrawCircle(cx, cy - 8, 10, M5EPD_Canvas::G15, 0, 360);
+   DrawCircle(cx, cy - 8, 9, M5EPD_Canvas::G15, 0, 360);
+   canvas.drawLine(cx - 8, cy + 1, cx, cy + 16, M5EPD_Canvas::G15);
+   canvas.drawLine(cx - 7, cy + 2, cx + 1, cy + 16, M5EPD_Canvas::G15);
+   canvas.drawLine(cx + 8, cy + 1, cx, cy + 16, M5EPD_Canvas::G15);
+   canvas.drawLine(cx + 7, cy + 2, cx - 1, cy + 16, M5EPD_Canvas::G15);
+   canvas.fillCircle(cx, cy - 8, 4, M5EPD_Canvas::G15);
+}
+
+/* Draw the car data: battery SoC, range and a location placeholder */
+void WeatherDisplay::DrawCar(int x, int y, int dx, int dy) {
+   canvas.setTextSize(3);
+   canvas.drawCentreString(CAR_NAME, x + dx / 2, y + 5, 1);
+
+   if (!myData.car.success) {
+      canvas.drawCentreString("HA nicht erreichbar", x + dx / 2, y + 70, 1);
+      return;
+   }
+
+   const CarData &car = myData.car;
+   int colW  = dx / 3;
+   int iconY = y + 40;
+   int textY = y + 88;
+
+   canvas.setTextSize(3);
+
+   // battery charge (SoC), drawn bold when batteryLow
+   int cx = x + colW / 2;
+   DrawCarBattery(cx - 19, iconY + 9, car.soc);
+   String socText = String(car.soc, 0) + " " + car.socUnit;
+   if (car.batteryLow) {
+      canvas.drawCentreString(socText, cx + 1, textY, 1); // 1px offset = bold on e-paper
+   }
+   canvas.drawCentreString(socText, cx, textY, 1);
+
+   // range
+   cx = x + colW * 3 / 2;
+   DrawCarGauge(cx, iconY + 20);
+   canvas.drawCentreString(String(car.range, 0) + " " + car.rangeUnit, cx, textY, 1);
+
+   // location (placeholder for now)
+   cx = x + colW * 5 / 2;
+   DrawCarPin(cx, iconY + 18);
+   canvas.drawCentreString("?", cx, textY, 1);
+}
+
 /* Draw a graph with x- and y-axis and values */
 void WeatherDisplay::DrawGraph(int x, int y, int dx, int dy, String title, boolean titleRight, int xMin, int xSteps, int yMin, int yMax, float values[]) {
    int textWidth = 12;
@@ -484,9 +558,9 @@ void WeatherDisplay::Show()
    canvas.drawRect(15, 286, maxX - 30, 122, M5EPD_Canvas::G15);
    canvas.drawLine(465, 286, 465, 408, M5EPD_Canvas::G15);
    
-   // middle right
-   DrawSolar(15, 286, 465, 122);
-   DrawLeague(myData.leagueF, "Werder F", 465, 286, 465, 122);
+   // middle
+   DrawCar(15, 286, 465, 122);
+   DrawSolar(465, 286, 465, 122);
    
    DrawTraffic(15, 408, 465, 122);
    DrawLeague(myData.leagueM, "Werder M", 465, 415, 465, 122);

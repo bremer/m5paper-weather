@@ -46,7 +46,7 @@ public:
    LeagueData leagueM;        // OpenLiga
    LeagueData leagueF;        // OpenLiga
 
-   CarData car;                 // VW ID.3 from Home Assistant
+   CarData car;                 // car from Home Assistant
 
    bool solar_success;          // Solar API success flag
    String solar_current_unit;          // Solar

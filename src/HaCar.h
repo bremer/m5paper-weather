@@ -17,7 +17,7 @@
 /**
   * @file HaCar.h
   *
-  * Class for reading VW ID.3 data from Homeassistant.
+  * Class for reading car data from Homeassistant.
   * One GET /api/states, the car entities are picked out of the states array.
   */
 #pragma once

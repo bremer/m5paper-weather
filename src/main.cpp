@@ -43,7 +43,7 @@ Astronaut      astronaut;         // REST client for astonauts
 OpenLigaLeague openLigaLeagueM(LEAGUE_M_ID, TEAM_M_ID, String(LEAGUE_M));   // REST client for OpenLiga
 OpenLigaLeague openLigaLeagueF(LEAGUE_F_ID, TEAM_F_ID, String(LEAGUE_F));   // REST client for OpenLiga
 HaSolar        hasolar;          // REST client for homassistant solar
-HaCar          hacar;            // REST client for homassistant VW ID.3
+HaCar          hacar;            // REST client for homassistant car
 Maps           maps;             // google maps client
 WeatherDisplay myDisplay(myData); // The global display helper class
 
