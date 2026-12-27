@@ -64,6 +64,18 @@ protected:
       car.gpsAccuracy   = root["attributes"]["gps_accuracy"].as<float>();
    }
 
+   /* Keep only the keys we need from every state object to bound memory. */
+   static void BuildFilter(JsonDocument &filter)
+   {
+      JsonObject f = HaStatesArrayFilter(filter);
+      f["entity_id"] = true;
+      f["state"] = true;
+      f["attributes"]["unit_of_measurement"] = true;
+      f["attributes"]["latitude"] = true;
+      f["attributes"]["longitude"] = true;
+      f["attributes"]["gps_accuracy"] = true;
+   }
+
 public:
    HaCar()
    {

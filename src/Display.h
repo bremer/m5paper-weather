@@ -152,15 +152,14 @@ void WeatherDisplay::DrawIcon(int x, int y, const uint16_t *icon, int dx /*= 64*
 void WeatherDisplay::DrawSunInfo(int x, int y, int dx, int dy)
 {
    canvas.setTextSize(3);
-   canvas.drawCentreString("Astro", x + dx / 2, y + 7, 1); 
-   canvas.drawLine(x, y + 35, x + dx, y + 35, M5EPD_Canvas::G15);
+   canvas.drawCentreString("Astro", x + dx / 2, y + 7, 1);
 
-   DrawIcon(x + 25, y + 40, (uint16_t *)SUNRISE64x64);
-   DrawIcon(x + 25, y + 110, (uint16_t *)SUNSET64x64);
+   DrawIcon(x + 25, y + 30, (uint16_t *)SUNRISE64x64);
+   DrawIcon(x + 25, y + 100, (uint16_t *)SUNSET64x64);
 
    if(myData.weather.success) {
-      canvas.drawRightString(getHourMinString(myData.weather.sunrise), x + dx - 10, y + 70, 1);
-      canvas.drawRightString(getHourMinString(myData.weather.sunset), x + dx - 10, y + 140, 1);
+      canvas.drawRightString(getHourMinString(myData.weather.sunrise), x + dx - 10, y + 60, 1);
+      canvas.drawRightString(getHourMinString(myData.weather.sunset), x + dx - 10, y + 130, 1);
    }
 }
 
@@ -169,20 +168,19 @@ void WeatherDisplay::DrawOutdoorInfo(int x, int y, int dx, int dy)
 {
    canvas.setTextSize(3);
    canvas.drawCentreString("Aussen", x + dx / 2, y + 7, 1);
-   canvas.drawLine(x, y + 35, x + dx, y + 35, M5EPD_Canvas::G15);
 
-   DrawIcon(x + 25, y + 40, (uint16_t *)WIND64x64);
-   DrawIcon(x + 25, y + 110, (uint16_t *)TEMPERATURE64x64);
-   DrawIcon(x + 25, y + 180, (uint16_t *)HUMIDITY64x64);
+   DrawIcon(x + 25, y + 30, (uint16_t *)WIND64x64);
+   DrawIcon(x + 25, y + 100, (uint16_t *)TEMPERATURE64x64);
+   DrawIcon(x + 25, y + 170, (uint16_t *)HUMIDITY64x64);
        
    if(myData.weather.success) {
-      canvas.drawRightString(String(toKmh(myData.weather.windspeed), 0) + " km/h", x + dx - 10, y + 70, 1);
+      canvas.drawRightString(String(toKmh(myData.weather.windspeed), 0) + " km/h", x + dx - 10, y + 60, 1);
       canvas.setTextSize(4);
-      canvas.drawString(String(myData.weather.temp, 0) + " C", x + 100, y + 125, 1);
-      canvas.drawString(String(myData.weather.humidity, 0) + " %", x + 100, y + 195, 1);
+      canvas.drawString(String(myData.weather.temp, 0) + " C", x + 100, y + 115, 1);
+      canvas.drawString(String(myData.weather.humidity, 0) + " %", x + 100, y + 185, 1);
    
       canvas.setTextSize(2);
-      canvas.drawString("gefuhlt " + String(myData.weather.tempFeelsLike, 0) + " C", x + 60, y + 165, 1);
+      canvas.drawString("gefuhlt " + String(myData.weather.tempFeelsLike, 0) + " C", x + 60, y + 155, 1);
    }
 }
 
@@ -191,39 +189,38 @@ void WeatherDisplay::DrawIndoorInfo(int x, int y, int dx, int dy)
 {
    canvas.setTextSize(3);
    canvas.drawCentreString("Innen", x + dx / 2, y + 7, 1);
-   canvas.drawLine(x, y + 35, x + dx, y + 35, M5EPD_Canvas::G15);
 
    canvas.setTextSize(4);
-   DrawIcon(x + 25, y + 110, (uint16_t *)TEMPERATURE64x64);
-   canvas.drawString(String(myData.sht30Temperatur) + " C", x + 100, y + 125, 1);
+   DrawIcon(x + 25, y + 100, (uint16_t *)TEMPERATURE64x64);
+   canvas.drawString(String(myData.sht30Temperatur) + " C", x + 100, y + 115, 1);
 
-   DrawIcon(x + 25, y + 180, (uint16_t *)HUMIDITY64x64);
-   canvas.drawString(String(myData.sht30Humidity) + " %", x + 100, y + 195, 1);
+   DrawIcon(x + 25, y + 170, (uint16_t *)HUMIDITY64x64);
+   canvas.drawString(String(myData.sht30Humidity) + " %", x + 100, y + 185, 1);
 }
 
 void WeatherDisplay::DrawStatusInfo(int x, int y, int dx, int dy)
 {
    canvas.setTextSize(3);
    canvas.drawCentreString("Status", x + dx / 2, y + 7, 1);
-   canvas.drawLine(x, y + 35, x + dx, y + 35, M5EPD_Canvas::G15);
 
    canvas.setTextSize(3);
-   canvas.drawCentreString(getRTCDateString(), x + dx / 2, y + 95, 1);
-   canvas.drawCentreString(getRTCTimeString(), x + dx / 2, y + 143, 1);
+   canvas.drawCentreString(getRTCDateString(), x + dx / 2, y + 85, 1);
+   canvas.drawCentreString(getRTCTimeString(), x + dx / 2, y + 133, 1);
    canvas.setTextSize(2);
-   canvas.drawCentreString("updated", x + dx / 2, y + 120, 1);
-   canvas.drawCentreString("next update ", x + dx / 2, y + 200, 1);
-   canvas.drawCentreString("in " + String(myData.sleepForMinutes) + " Min.", x + dx / 2, y + 220, 1);
+   canvas.drawCentreString("updated", x + dx / 2, y + 110, 1);
+   canvas.drawCentreString("next update ", x + dx / 2, y + 190, 1);
+   canvas.drawCentreString("in " + String(myData.sleepForMinutes) + " Min.", x + dx / 2, y + 210, 1);
 }
 
 void WeatherDisplay::DrawTraffic(int x, int y, int dx, int dy){
-   canvas.setTextSize(2);
-   canvas.drawCentreString("Fahrzeit", x + dx / 2, y + 10, 1);
-   canvas.drawString(String(CITY_NAME) + " -> " + String(WORK_NAME) + " in       Minuten", x + 10, y + 46);
-   canvas.drawString(String(WORK_NAME) + " -> " + String(CITY_NAME) + " in       Minuten", x + 10, y + 86);
    canvas.setTextSize(3);
-   canvas.drawRightString(String(myData.mapsWorkDurationInTraffic), x + dx - 165, y + 40, 1);
-   canvas.drawRightString(String(myData.mapsHomeDurationInTraffic), x + dx - 165, y + 80, 1);
+   canvas.drawCentreString("Fahrzeit", x + dx / 2, y + 10, 1);
+   canvas.setTextSize(2);
+   canvas.drawString(String(CITY_NAME) + " -> " + String(WORK_NAME) + " in       Minuten", x + 10, y + 54);
+   canvas.drawString(String(WORK_NAME) + " -> " + String(CITY_NAME) + " in       Minuten", x + 10, y + 94);
+   canvas.setTextSize(3);
+   canvas.drawRightString(String(myData.mapsWorkDurationInTraffic), x + dx - 165, y + 48, 1);
+   canvas.drawRightString(String(myData.mapsHomeDurationInTraffic), x + dx - 165, y + 88, 1);
 }
 
 String replace(const String &original, const String &from, const String &to) {
@@ -246,7 +243,7 @@ void WeatherDisplay::DrawLeague(LeagueData data, String title, int x, int y, int
    String team2 = shortenTeamname(replace(data.leagueNextTeam2, " Frauen", ""));
    
    canvas.setTextSize(3);
-   canvas.drawString(title, x + 10, y + 5, 1);
+   canvas.drawCentreString(title, x + dx / 2, y + 5, 1);
    canvas.setTextSize(2);
    canvas.drawString(data.leagueSpieltag, x + 10, y + 50, 1);
    canvas.drawRightString(GermanDateFromTimestamp(data.leagueNextTime) + " Uhr", x + dx - 10, y + 50, 1);
@@ -264,22 +261,28 @@ String WeatherDisplay::shortenTeamname(const String &team){
 void WeatherDisplay::DrawSolar(int x, int y, int dx, int dy) {
    canvas.setTextSize(3);
    canvas.drawCentreString("Solar", x + dx/2, y + 5, 1);
-   
-   canvas.setTextSize(4);
-   
+
    if (!myData.solar_success) {
-      canvas.drawString("HA nicht erreichbar", x + 30, y + 60);
-   } else {
-      String current_unit = myData.solar_current_unit;
-      if (current_unit == "null") current_unit = "W";
-      String today_unit = myData.solar_today_unit;
-      if (today_unit == "null") today_unit = "kWh";
-      
-      String solar_power = String(myData.solar_current_power) + " " + current_unit;
-      String solar_production = String(myData.solar_today_production, 2) + " " + today_unit;
-      canvas.drawString(solar_power, x + 30, y + 60);
-      canvas.drawString(solar_production, x + dx/2, y + 60);
+      canvas.drawCentreString("HA nicht erreichbar", x + dx / 2, y + 76, 1);
+      return;
    }
+
+   String current_unit = myData.solar_current_unit;
+   if (current_unit == "null") current_unit = "W";
+   String today_unit = myData.solar_today_unit;
+   if (today_unit == "null") today_unit = "kWh";
+
+   int colW  = dx / 2;
+   int iconY = y + 42;
+   int textY = y + 90;
+
+   int cx = x + colW / 2;
+   DrawIcon(cx - 24, iconY, (uint16_t *)SOLARPOWER48x48, 48, 48);
+   canvas.drawCentreString(String(myData.solar_current_power) + " " + current_unit, cx, textY, 1);
+
+   cx = x + colW * 3 / 2;
+   DrawIcon(cx - 24, iconY, (uint16_t *)SOLARDAY48x48, 48, 48);
+   canvas.drawCentreString(String(myData.solar_today_production, 2) + " " + today_unit, cx, textY, 1);
 }
 
 /* Draw the car data: battery SoC, range and a location placeholder */
@@ -288,14 +291,14 @@ void WeatherDisplay::DrawCar(int x, int y, int dx, int dy) {
    canvas.drawCentreString(CAR_NAME, x + dx / 2, y + 5, 1);
 
    if (!myData.car.success) {
-      canvas.drawCentreString("HA nicht erreichbar", x + dx / 2, y + 70, 1);
+      canvas.drawCentreString("HA nicht erreichbar", x + dx / 2, y + 76, 1);
       return;
    }
 
    const CarData &car = myData.car;
    int colW  = dx / 3;
-   int iconY = y + 32;
-   int textY = y + 80;
+   int iconY = y + 42;
+   int textY = y + 90;
 
    // battery charge (SoC), charging shows a blitz icon, else the level; bold when batteryLow
    int cx = x + colW / 2;
@@ -338,34 +341,32 @@ void WeatherDisplay::Show()
    DrawHead();
 
    // x = 960 y = 540
-   // 540 - oben 35 - unten 10 = 495
+   // rows: top 235 (35..270), middle 130 (270..400), bottom 130 (400..530)
 
-   // top
-   canvas.drawRect(14, 34, maxX - 28, maxY - 43, M5EPD_Canvas::G15);
+   // outer frame
+   canvas.drawRect(14, 34, maxX - 28, maxY - 44, M5EPD_Canvas::G15);
 
-   canvas.drawRect(15, 35, maxX - 30, 251, M5EPD_Canvas::G15);
-   canvas.drawLine(232, 35, 232, 286, M5EPD_Canvas::G15);
-   canvas.drawLine(465, 35, 465, 286, M5EPD_Canvas::G15);
-   canvas.drawLine(697, 35, 697, 286, M5EPD_Canvas::G15);
-   DrawSunInfo(15, 35, 217, 251);
-   DrawOutdoorInfo(232, 35, 232, 251);
-   DrawIndoorInfo(465, 35, 232, 251);
-   DrawStatusInfo(697, 35, 245, 251);
+   // top row: 4 equal columns
+   canvas.drawRect(15, 35, maxX - 30, 235, M5EPD_Canvas::G15);
+   canvas.drawLine(247, 35, 247, 270, M5EPD_Canvas::G15);
+   canvas.drawLine(479, 35, 479, 270, M5EPD_Canvas::G15);
+   canvas.drawLine(711, 35, 711, 270, M5EPD_Canvas::G15);
+   DrawSunInfo(15, 35, 232, 235);
+   DrawOutdoorInfo(247, 35, 232, 235);
+   DrawIndoorInfo(479, 35, 232, 235);
+   DrawStatusInfo(711, 35, 234, 235);
 
-   // middle bottom left
-   canvas.drawRect(15, 286, maxX - 30, 122, M5EPD_Canvas::G15);
-   canvas.drawLine(465, 286, 465, 408, M5EPD_Canvas::G15);
-   
-   // middle
-   DrawCar(15, 286, 465, 122);
-   DrawSolar(465, 286, 465, 122);
-   
-   DrawTraffic(15, 408, 465, 122);
-   DrawLeague(myData.leagueM, "Werder M", 465, 415, 465, 122);
-   // bottom
-   
-   canvas.drawRect(15, 408, maxX - 30, 122, M5EPD_Canvas::G15);
-   canvas.drawLine(465, 408, 465, 530, M5EPD_Canvas::G15);
+   // middle row: car left, solar right
+   canvas.drawRect(15, 270, maxX - 30, 130, M5EPD_Canvas::G15);
+   canvas.drawLine(480, 270, 480, 400, M5EPD_Canvas::G15);
+   DrawCar(15, 270, 465, 130);
+   DrawSolar(480, 270, 465, 130);
+
+   // bottom row: traffic left, league right
+   canvas.drawRect(15, 400, maxX - 30, 130, M5EPD_Canvas::G15);
+   canvas.drawLine(480, 400, 480, 530, M5EPD_Canvas::G15);
+   DrawTraffic(15, 400, 465, 130);
+   DrawLeague(myData.leagueM, "Werder M", 480, 400, 465, 130);
    
    canvas.pushCanvas(0, 0, UPDATE_MODE_GC16);
    delay(1000);
@@ -375,15 +376,15 @@ void WeatherDisplay::ShowStatusInfo()
 {
    Serial.println("WeatherDisplay::ShowStatusInfo");
 
-   canvas.createCanvas(245, 251);
+   canvas.createCanvas(234, 235);
 
    canvas.setTextSize(2);
    canvas.setTextColor(WHITE, BLACK);
    canvas.setTextDatum(TL_DATUM);
 
-   canvas.drawRect(0, 0, 245, 251, M5EPD_Canvas::G15);
-   DrawStatusInfo(0, 0, 245, 251);
+   canvas.drawRect(0, 0, 234, 235, M5EPD_Canvas::G15);
+   DrawStatusInfo(0, 0, 234, 235);
 
-   canvas.pushCanvas(697, 35, UPDATE_MODE_GC16);
+   canvas.pushCanvas(711, 35, UPDATE_MODE_GC16);
    delay(1000);
 }
