@@ -108,7 +108,7 @@ protected:
       temp              = root["main"]["temp"].as<float>();
       tempFeelsLike     = root["main"]["feels_like"].as<float>();
       humidity          = root["main"]["humidity"].as<float>();
-      icon              = root["weather"]["icon"].as<char *>();
+      icon              = root["weather"]["icon"].as<const char *>();
 
       return true;
    }
